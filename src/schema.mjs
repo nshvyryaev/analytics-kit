@@ -202,7 +202,14 @@ const IMAGE_UNCOVERED = {
     from: 'str',
   },
   campaign_select: { campaign_id: 'str', campaigns_done: 'int', locked: 'bool' },
-  settings_change: { key: ['control_side', 'haptics', 'controls_visibility', 'theme', 'volume'], value: 'str' },
+  settings_change: {
+    key: ['control_side', 'haptics', 'controls_visibility', 'theme', 'volume', 'tutorial'], value: 'str',
+  },
+
+  // Обучение при первом запуске: окно открылось над уровнем; «Играть» его закрыла
+  // (`skipped` — шагов, которые игрок пропустил «Дальше», `ms` — сколько окно было открыто).
+  tutorial_start: { mode: IU_MODE },
+  tutorial_finish: { mode: IU_MODE, skipped: range(0, 6), ms: 'int' },
 
   // Забег и уровни
   run_start: { mode: IU_MODE, campaign_id: 'str', lives: IU_LIVES, ad_free: 'bool', resumed: 'bool' },

@@ -19,6 +19,7 @@ const IU_NAMES = [
   'run_start', 'level_start', 'life_lost', 'level_end', 'continue_choice', 'run_end',
   'ad_request', 'ad_result', 'ad_skipped', 'store_open', 'auth_prompt', 'auth_result',
   'nick_prompt', 'nick_result', 'score_submit', 'score_rejected', 'vote_prompt', 'vote_result',
+  'tutorial_start', 'tutorial_finish',
 ];
 
 test('словарь word-chain совпадает со словарём v0.2.8 байт в байт', () => {
@@ -32,16 +33,23 @@ test('validate без приложения — это validate для word-chain
   assert.deepEqual(validate('level_start', props), validate('level_start', props, 'word-chain'));
 });
 
-test('список событий image-uncovered равен словарю data §7 (33 события)', () => {
+test('список событий image-uncovered равен словарю data §7 (35 событий)', () => {
   const names = Object.keys(dictionary('image-uncovered'));
   assert.deepEqual([...names].sort(), [...IU_NAMES].sort());
-  assert.equal(names.length, 33);
+  assert.equal(names.length, 35);
 });
 
 test('image-uncovered: настройка громкости проходит settings_change с целым процентом', () => {
   const out = validate('settings_change', { key: 'volume', value: '37' }, 'image-uncovered');
   assert.equal(out.known, true);
   assert.deepEqual(out.props, { key: 'volume', value: '37' });
+});
+
+test('image-uncovered: обучение — настройка tutorial и события tutorial_start / tutorial_finish', () => {
+  assert.deepEqual(validate('settings_change', { key: 'tutorial', value: 'off' }, 'image-uncovered').props, { key: 'tutorial', value: 'off' });
+  assert.equal(validate('tutorial_start', { mode: 'campaign' }, 'image-uncovered').known, true);
+  const out = validate('tutorial_finish', { mode: 'endless', skipped: 6, ms: 12000 }, 'image-uncovered');
+  assert.deepEqual(out.props, { mode: 'endless', skipped: 6, ms: 12000 });
 });
 
 test('раздел приложения перекрывает общее событие целиком', () => {
